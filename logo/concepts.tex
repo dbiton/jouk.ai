@@ -1,0 +1,143 @@
+% jouk.ai logo workshop: every letter is drawn with TikZ, so no logo fonts needed.
+% Build with ./build.sh (from this folder).
+\documentclass[border=0pt]{standalone}
+\usepackage{tikz}
+\usepackage{graphicx}
+
+% ---- palette (matches app/globals.css) --------------------------------------
+\definecolor{cream}{HTML}{FFF6EC}
+\definecolor{cocoa}{HTML}{3B1F14}
+\definecolor{ember}{HTML}{D9531E}
+\definecolor{apricot}{HTML}{FFA45C}
+\definecolor{yolk}{HTML}{FFB627}
+
+\tikzset{
+  ink/.style={draw=#1, line width=0.46cm, line cap=round, line join=round},
+  thin ink/.style={draw=#1, line width=0.24cm, line cap=round, line join=round},
+}
+
+% ---- letters (x-height 2, baseline 0). #1 = colour --------------------------
+\newcommand{\LetterJ}[1]{\draw[ink=#1] (1.2,2) -- (1.2,-0.45) arc (0:-150:0.62);}
+\newcommand{\DotJ}[1]{\fill[#1] (1.2,3.1) circle (0.33);}
+\newcommand{\LetterO}[1]{\draw[ink=#1] (3,1) circle (1);}
+\newcommand{\LetterU}[1]{\draw[ink=#1] (4.75,2) -- (4.75,0.9)
+  arc (180:360:0.9) -- (6.55,2);}
+\newcommand{\LetterK}[1]{%
+  \draw[ink=#1] (7.4,3.2) -- (7.4,0);
+  \draw[ink=#1] (8.7,2) -- (7.45,0.85);
+  \draw[ink=#1] (7.95,1.3) -- (8.85,0);}
+\newcommand{\DotAI}[1]{%
+  \fill[#1] (9.68,0.04) circle (0.31);
+  \draw[ink=#1] (11.5,1) circle (1);
+  \draw[ink=#1] (12.5,2) -- (12.5,0);
+  \draw[ink=#1] (13.35,2) -- (13.35,0);
+  \fill[#1] (13.35,3.1) circle (0.33);}
+
+% ---- concept details --------------------------------------------------------
+\newcommand{\Steam}[1]{\draw[thin ink=#1]
+  (1.15,2.75) .. controls (0.45,3.3) and (1.85,3.65) .. (1.15,4.3);}
+
+\newcommand{\Wink}[1]{%
+  \fill[#1] (2.67,1.22) circle (0.15);
+  \draw[#1, line width=0.13cm, line cap=round] (3.15,1.18) arc (150:30:0.2);
+  \draw[#1, line width=0.15cm, line cap=round] (2.62,0.72) arc (220:320:0.5);}
+
+% pot body + tilted lid; #1 = body colour, #2 = bubble colour
+\newcommand{\Pot}[2]{%
+  \filldraw[ink=#1, fill=#1] (4.75,1.5) -- (4.75,0.9)
+    arc (180:360:0.9) -- (6.55,1.5) -- cycle;
+  \begin{scope}[rotate around={14:(5.65,2.55)}]
+    \draw[thin ink=#1] (4.6,2.45) -- (6.7,2.45);
+    \fill[#1] (5.65,2.78) circle (0.2);
+  \end{scope}
+  \fill[#2] (5.0,2.02) circle (0.14);
+  \fill[#2] (5.5,2.0) circle (0.09);}
+
+% fried egg; #1 = outline colour
+\newcommand{\Egg}[1]{%
+  \filldraw[fill=white, draw=#1, line width=0.2cm]
+    plot[smooth cycle, tension=0.8] coordinates
+    {(1.95,1.15) (2.35,1.95) (3.2,2.1) (4.05,1.55) (4.0,0.55)
+     (3.35,-0.1) (2.4,0.1)};
+  \fill[yolk] (3.08,1.02) circle (0.55);
+  \fill[white] (2.9,1.22) circle (0.12);}
+
+% ---- app icon: rounded square, 4.6 x 4.6, centred on the origin -------------
+\newcommand{\Tile}[1]{\fill[#1, rounded corners=1.1cm] (-2.3,-2.3) rectangle (2.3,2.3);}
+
+\newcommand{\IconSteam}{\Tile{ember}
+  \begin{scope}[shift={(-0.55,-1.1)}, scale=0.7]
+    \LetterJ{cream}\Steam{yolk}
+  \end{scope}}
+\newcommand{\IconHop}{\Tile{cocoa}
+  \begin{scope}[shift={(-1.27,-0.6)}, scale=0.85]
+    \LetterJ{cream}
+    \draw[apricot, line width=0.13cm, line cap=round, dash pattern=on 0pt off 0.3cm]
+      (1.25,2.55) .. controls (1.5,3.0) and (2.0,3.0) .. (2.35,2.5);
+    \fill[apricot] (2.6,1.9) circle (0.38);
+  \end{scope}}
+\newcommand{\IconWink}{\Tile{apricot}
+  \begin{scope}[scale=1.35, shift={(-3,-1)}]
+    \LetterO{cocoa}\Wink{cocoa}
+  \end{scope}}
+\newcommand{\IconPot}{\Tile{ember}
+  \begin{scope}[scale=1.25, shift={(-5.65,-1.4)}]
+    \Pot{cream}{yolk}
+  \end{scope}}
+\newcommand{\IconEgg}{\Tile{cocoa}
+  \begin{scope}[scale=1.4, shift={(-3,-1)}]
+    \Egg{cream}
+  \end{scope}}
+
+% each icon is typeset once into a box, then reused at both sizes
+\newsavebox{\BoxSteam}
+\newsavebox{\BoxHop}
+\newsavebox{\BoxWink}
+\newsavebox{\BoxPot}
+\newsavebox{\BoxEgg}
+
+% ---- one row of the sheet: number/name, icon box, wordmark ----------------
+\newcommand{\Row}[4]{%
+  \begin{scope}[shift={(0,-#1*7.4)}]
+    \fill[cream, rounded corners=0.5cm] (-1.5,-2) rectangle (24.5,5.1);
+    \node[anchor=west, text=cocoa, font=\sffamily\bfseries\large] at (-1,4.35) {#2};
+    \begin{scope}[shift={(0.2,-0.1)}] #4 \end{scope}
+    \node at (17.8,1.3) {\usebox{#3}};
+    % the same icon near favicon size, to check it survives shrinking
+    % (a scaled box shrinks line widths too; TikZ's scale option does not)
+    \node at (22.4,1.3) {\scalebox{0.3}{\usebox{#3}}};
+  \end{scope}}
+
+\begin{document}
+\sbox{\BoxSteam}{\begin{tikzpicture}[x=1cm, y=1cm]\IconSteam\end{tikzpicture}}
+\sbox{\BoxHop}{\begin{tikzpicture}[x=1cm, y=1cm]\IconHop\end{tikzpicture}}
+\sbox{\BoxWink}{\begin{tikzpicture}[x=1cm, y=1cm]\IconWink\end{tikzpicture}}
+\sbox{\BoxPot}{\begin{tikzpicture}[x=1cm, y=1cm]\IconPot\end{tikzpicture}}
+\sbox{\BoxEgg}{\begin{tikzpicture}[x=1cm, y=1cm]\IconEgg\end{tikzpicture}}
+\scalebox{1.8}{%
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \fill[white] (-2,5.6) rectangle (25,-32.1);
+
+  \Row{0}{1 \ Steam}{\BoxSteam}{%
+    \LetterJ{cocoa}\Steam{ember}\LetterO{cocoa}\LetterU{cocoa}\LetterK{cocoa}%
+    \DotAI{ember}}
+
+  \Row{1}{2 \ Hop}{\BoxHop}{%
+    \LetterJ{cocoa}\LetterO{cocoa}\LetterU{cocoa}\LetterK{cocoa}\DotAI{ember}
+    \draw[ember, line width=0.13cm, line cap=round, dash pattern=on 0pt off 0.32cm]
+      (1.35,2.9) .. controls (2.2,4.5) and (4.3,4.5) .. (5.25,3.5);
+    \fill[ember] (5.65,2.95) circle (0.37);}
+
+  \Row{2}{3 \ Wink}{\BoxWink}{%
+    \LetterJ{cocoa}\DotJ{ember}\LetterO{ember}\Wink{ember}\LetterU{cocoa}%
+    \LetterK{cocoa}\DotAI{ember}}
+
+  \Row{3}{4 \ Little pot}{\BoxPot}{%
+    \LetterJ{cocoa}\DotJ{ember}\LetterO{cocoa}\Pot{ember}{apricot}%
+    \LetterK{cocoa}\DotAI{ember}}
+
+  \Row{4}{5 \ Sunny side}{\BoxEgg}{%
+    \LetterJ{cocoa}\DotJ{yolk}\Egg{cocoa}\LetterU{cocoa}\LetterK{cocoa}%
+    \DotAI{ember}}
+\end{tikzpicture}}
+\end{document}

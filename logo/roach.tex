@@ -1,0 +1,132 @@
+% jouk.ai logo, round 2: a cute roach that is disappearing. One colour, no
+% lettering in the mark. The name beside it is ordinary text.
+% Build with ./build.sh
+\documentclass[border=0pt]{standalone}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{tikz}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold]
+
+% the one colour, and the background that shows through the "holes"
+\definecolor{roach}{HTML}{B8420F}
+\definecolor{bg}{HTML}{FFF6EC}
+
+\tikzset{
+  limb/.style={draw=roach, line width=0.25cm, line cap=round, line join=round},
+  feeler/.style={draw=roach, line width=0.2cm, line cap=round},
+  ghost/.style={draw=roach, line width=0.15cm, line cap=round,
+                dash pattern=on 0pt off 0.27cm},
+}
+
+% ---- roach parts (seen from above, head up) ---------------------------------
+% #1 is -1 for the left side, 1 for the right side
+\newcommand{\Feeler}[2][feeler]{\draw[#1] (#2*0.45,1.9)
+  .. controls (#2*0.55,3.0) and (#2*1.45,3.45) .. (#2*1.85,2.85);}
+\newcommand{\Legs}[2][limb]{%
+  \draw[#1] (#2*1.1,0.3) -- (#2*1.72,0.5) -- (#2*2.0,0.98);
+  \draw[#1] (#2*1.25,-0.55) -- (#2*2.05,-0.68);
+  \draw[#1] (#2*1.05,-1.35) -- (#2*1.65,-1.62) -- (#2*1.85,-2.15);}
+\newcommand{\Body}{\fill[roach] (0,-0.55) ellipse [x radius=1.35, y radius=1.75];}
+\newcommand{\WingSplit}{\draw[bg, line width=0.12cm, line cap=round]
+  (0,0.3) -- (0,-1.75);}
+\newcommand{\Head}{\filldraw[fill=roach, draw=bg, line width=0.14cm]
+  (0,1.3) ellipse [x radius=1.07, y radius=0.84];}
+\newcommand{\Eye}[3]{% x, y, radius
+  \fill[bg] (#1,#2) circle (#3);
+  \fill[roach] (#1,#2-0.03) circle (#3*0.55);
+  \fill[bg] (#1-#3*0.18,#2+#3*0.18) circle (#3*0.17);}
+\newcommand{\Roach}{%
+  \Legs{-1}\Legs{1}\Feeler{-1}\Feeler{1}\Body\WingSplit\Head
+  \Eye{-0.43}{1.42}{0.31}\Eye{0.43}{1.42}{0.31}}
+
+% ---- the four marks, each framed by a square so sizes compare fairly --------
+\newcommand{\Peekaboo}{%
+  \useasboundingbox (-2.2,-0.25) rectangle (2.2,4.15);
+  \Feeler{-1}\Feeler{1}
+  \begin{scope}
+    \clip (-2,1.12) rectangle (2,3);
+    \fill[roach] (0,1.05) ellipse [x radius=1.35, y radius=1.28];
+  \end{scope}
+  \Eye{-0.5}{1.66}{0.37}\Eye{0.5}{1.66}{0.37}
+  \draw[roach, line width=0.3cm, line cap=round] (-1.95,0.75) -- (1.95,0.75);
+  % two little feet holding the ledge
+  \foreach \x in {-1.15,1.15}
+    \filldraw[fill=roach, draw=bg, line width=0.09cm]
+      (\x,0.82) ellipse [x radius=0.27, y radius=0.37];}
+
+\newcommand{\Fading}{%
+  \useasboundingbox (-2.9,-2.4) rectangle (2.9,3.4);
+  \begin{scope}
+    \clip (-2.9,-0.3) rectangle (2.9,3.4);
+    \Roach
+  \end{scope}
+  % the rest of the body breaks into shrinking dots
+  \foreach \row/\r in {0/0.16, 1/0.135, 2/0.112, 3/0.09, 4/0.07, 5/0.05}{
+    \foreach \col in {-4,...,4}{
+      \pgfmathsetmacro{\x}{\col*0.36 + mod(\row,2)*0.18}
+      \pgfmathsetmacro{\y}{-0.5 - \row*0.35}
+      \pgfmathparse{(\x/1.35)^2 + ((\y+0.55)/1.75)^2 < 1 ? 1 : 0}
+      \ifnum\pgfmathresult=1 \fill[roach] (\x,\y) circle (\r); \fi
+    }
+  }}
+
+\newcommand{\HalfGone}{%
+  \useasboundingbox (-2.9,-2.4) rectangle (2.9,3.4);
+  \begin{scope}
+    \clip (-2.9,-2.5) rectangle (-0.06,3.5);
+    \Roach
+  \end{scope}
+  \begin{scope}
+    \clip (0.08,-2.5) rectangle (2.9,3.5);
+    \draw[ghost] (0,-0.55) ellipse [x radius=1.28, y radius=1.68];
+    % clear the body dots around the head so the two outlines don't tangle
+    \fill[bg] (0,1.3) ellipse [x radius=1.2, y radius=0.98];
+    \draw[ghost] (0,1.3) ellipse [x radius=0.99, y radius=0.76];
+    % dotted legs start just outside the body
+    \draw[ghost] (1.4,0.4) -- (1.72,0.5) -- (2.0,0.98);
+    \draw[ghost] (1.58,-0.58) -- (2.12,-0.69);
+    \draw[ghost] (1.32,-1.47) -- (1.65,-1.62) -- (1.85,-2.15);
+    \Feeler[ghost]{1}
+  \end{scope}
+  \fill[roach] (0.43,1.39) circle (0.19);}
+
+\newcommand{\JustEyes}{%
+  \useasboundingbox (-2.1,-0.15) rectangle (2.1,4.05);
+  \Feeler{-1}\Feeler{1}
+  \foreach \x in {-0.68,0.68}{
+    \fill[roach] (\x,1.1) circle (0.6);
+    \fill[bg] (\x-0.18,1.31) circle (0.2);}}
+
+% each mark is typeset once, then resized wherever it is used
+\newsavebox{\BoxA}\newsavebox{\BoxB}\newsavebox{\BoxC}\newsavebox{\BoxD}
+\newcommand{\Sized}[2]{\resizebox{#2}{!}{\usebox{#1}}}
+
+% ---- one card: x, y (bp), title, box ----------------------------------------
+\newcommand{\Card}[4]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[bg, rounded corners=18bp] (0,0) rectangle (640,600);
+    \node[anchor=west, text=roach] at (28,566) {\fontsize{20}{24}\selectfont\bfseries #3};
+    \node at (320,370) {\Sized{#4}{320bp}};
+    % lockup: mark plus the name as plain text
+    \node[anchor=east] at (190,115) {\Sized{#4}{96bp}};
+    \node[anchor=base west, text=roach, inner sep=0] at (206,95)
+      {\fontsize{62}{70}\selectfont\bfseries jouk.ai};
+    % true browser-tab sizes (the sheet renders at 1 bp = 1 px)
+    \node at (520,115) {\Sized{#4}{32bp}};
+    \node at (578,115) {\Sized{#4}{16bp}};
+    \node[text=roach] at (549,60) {\fontsize{13}{16}\selectfont 32 px \quad 16 px};
+  \end{scope}}
+
+\begin{document}
+\sbox{\BoxA}{\begin{tikzpicture}[x=1cm, y=1cm]\Peekaboo\end{tikzpicture}}
+\sbox{\BoxB}{\begin{tikzpicture}[x=1cm, y=1cm]\Fading\end{tikzpicture}}
+\sbox{\BoxC}{\begin{tikzpicture}[x=1cm, y=1cm]\HalfGone\end{tikzpicture}}
+\sbox{\BoxD}{\begin{tikzpicture}[x=1cm, y=1cm]\JustEyes\end{tikzpicture}}
+\begin{tikzpicture}[x=1bp, y=1bp]
+  \fill[white] (0,0) rectangle (1340,1260);
+  \Card{20}{640}{1 \ Peekaboo}{\BoxA}
+  \Card{680}{640}{2 \ Fading away}{\BoxB}
+  \Card{20}{20}{3 \ Half gone}{\BoxC}
+  \Card{680}{20}{4 \ Just the eyes}{\BoxD}
+\end{tikzpicture}
+\end{document}

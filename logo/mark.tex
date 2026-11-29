@@ -1,0 +1,58 @@
+% The jouk.ai logo ("Classic", 1a in classic.tex). This is the source of truth
+% for public/logo.svg (page 1) and app/icon.svg (page 2). Build with ./build.sh
+\documentclass[tikz, border=0.15cm]{standalone}
+\usetikzlibrary{bbox, backgrounds}
+
+\definecolor{roach}{HTML}{3B1F14}
+\definecolor{bg}{HTML}{FFF6EC}
+
+% line weight, eye scale and antenna length; all change for the tab icon
+\newcommand{\LW}{0.24cm}
+\newcommand{\ES}{1}
+\newcommand{\AL}{1}
+
+\tikzset{ln/.style={draw=roach, line width=\LW, line cap=round, line join=round}}
+
+% x, y, radius
+\newcommand{\Eye}[3]{\fill[roach] (#1,#2) circle (#3*\ES);}
+% antenna: root point, then the rest of the path relative to that root
+\newcommand{\Feeler}[2]{\begin{scope}[shift={(#1)}, scale=\AL]
+  \draw[ln] (0,0) #2;\end{scope}}
+
+\newcommand{\Roach}{\begin{scope}[rotate=36]
+  % outline
+  \draw[ln] (0.05,1.75) .. controls (0.85,1.75) and (1.3,0.75) .. (1.15,-0.35)
+    .. controls (1.0,-1.35) and (0.5,-1.8) .. (-0.15,-1.72)
+    .. controls (-0.95,-1.58) and (-1.22,-0.8) .. (-1.1,0.1)
+    .. controls (-1.0,1.05) and (-0.6,1.75) .. (0.38,1.68);
+  % antennae
+  \Feeler{-0.5,1.52}{.. controls (-0.4,0.98) and (-0.85,1.78) .. (-1.25,2.68)}
+  \Feeler{0.45,1.65}{.. controls (0.35,0.75) and (0.3,1.45) .. (0.8,2.1)}
+  % legs
+  \draw[ln] (1.1,0.5) .. controls (1.4,0.75) .. (1.75,0.75);
+  \draw[ln] (1.17,-0.35) .. controls (1.5,-0.22) .. (1.78,-0.52);
+  \draw[ln] (0.85,-1.2) .. controls (1.22,-1.22) .. (1.28,-1.68);
+  \draw[ln] (-1.0,0.55) .. controls (-1.35,0.52) .. (-1.52,0.98);
+  \draw[ln] (-1.12,-0.3) .. controls (-1.45,-0.5) .. (-1.78,-0.3);
+  \draw[ln] (-0.85,-1.15) .. controls (-1.25,-1.25) .. (-1.32,-1.62);
+  % eyes
+  \Eye{-0.38}{0.82}{0.21}\Eye{0.3}{0.98}{0.17}
+\end{scope}}
+
+\begin{document}
+% page 1: the logo, one colour on a see-through background
+\begin{tikzpicture}[x=1cm, y=1cm, bezier bounding box]
+  \Roach
+\end{tikzpicture}
+
+% page 2: browser-tab icon, heavier and with shorter antennae, on a cream tile
+\renewcommand{\LW}{0.42cm}\renewcommand{\ES}{1.35}\renewcommand{\AL}{0.65}
+\begin{tikzpicture}[x=1cm, y=1cm, bezier bounding box]
+  \Roach
+  \coordinate (mid) at (current bounding box.center);
+  \begin{scope}[on background layer]
+    \fill[bg, rounded corners=1cm]
+      ([shift={(-3.05,-3.05)}]mid) rectangle ([shift={(3.05,3.05)}]mid);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

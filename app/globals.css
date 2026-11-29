@@ -1,0 +1,110 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fff6ec;
+  --text: #3b1f14;
+  --muted: #7a5342;
+  --accent: #b8420f;
+  --glow-orange: rgb(251 146 60 / 0.35);
+  --glow-rose: rgb(244 114 98 / 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c110c;
+    --text: #ffeedf;
+    --muted: #d6b09a;
+    --accent: #ffa45c;
+    --glow-orange: rgb(234 88 12 / 0.28);
+    --glow-rose: rgb(190 52 70 / 0.22);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(45rem 32rem at 20% 0%, var(--glow-orange), transparent),
+    radial-gradient(45rem 32rem at 85% 100%, var(--glow-rose), transparent),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+.header {
+  padding-block: 1.5rem;
+  text-align: center;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* the one-colour logo takes the text colour, so it also works in dark mode */
+.logo-mark {
+  width: 3rem;
+  height: 3rem;
+  background: currentColor;
+  mask: url("/logo.svg") center / contain no-repeat;
+}
+
+.roach-gif {
+  margin-top: 1.5rem;
+}
+
+.hero {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-block: 1.5rem;
+  text-align: center;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.75rem, 8vw, 5rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hero p {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 1.15rem;
+  text-wrap: balance;
+}
+
+.hero .footnote {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.footer {
+  padding-block: 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}

@@ -1,0 +1,139 @@
+% jouk.ai logo, round 5: variations on "Classic" from wonky.tex.
+% Original drawings. Build with ./build.sh
+\documentclass[border=0pt]{standalone}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{bbox}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold]
+
+\definecolor{roach}{HTML}{3B1F14}
+\definecolor{bg}{HTML}{FFF6EC}
+
+% line weight, eye scale and antenna length; all change for the tiny versions
+\newcommand{\LW}{0.24cm}
+\newcommand{\ES}{1}
+\newcommand{\AL}{1}
+
+\tikzset{ln/.style={draw=roach, line width=\LW, line cap=round, line join=round}}
+
+% ---- shared parts, drawn head-up --------------------------------------------
+% x, y, radius
+\newcommand{\Eye}[3]{\fill[roach] (#1,#2) circle (#3*\ES);}
+\newcommand{\Eyes}{\Eye{-0.38}{0.82}{0.21}\Eye{0.3}{0.98}{0.17}}
+
+% antenna: root point, then the rest of the path relative to that root
+\newcommand{\Feeler}[2]{\begin{scope}[shift={(#1)}, scale=\AL]
+  \draw[ln] (0,0) #2;\end{scope}}
+\newcommand{\FlickFeelers}{%
+  \Feeler{-0.5,1.52}{.. controls (-0.1,1.1) and (-1.25,1.5) .. (-1.2,2.65)}
+  \Feeler{0.45,1.62}{.. controls (0.6,0.75) and (0.15,1.5) .. (0.95,2.2)}}
+
+\newcommand{\Legs}{%
+  \draw[ln] (1.1,0.5) .. controls (1.4,0.75) .. (1.75,0.75);
+  \draw[ln] (1.17,-0.35) .. controls (1.5,-0.22) .. (1.78,-0.52);
+  \draw[ln] (0.85,-1.2) .. controls (1.22,-1.22) .. (1.28,-1.68);
+  \draw[ln] (-1.0,0.55) .. controls (-1.35,0.52) .. (-1.52,0.98);
+  \draw[ln] (-1.12,-0.3) .. controls (-1.45,-0.5) .. (-1.78,-0.3);
+  \draw[ln] (-0.85,-1.15) .. controls (-1.25,-1.25) .. (-1.32,-1.62);}
+
+% outline whose loose end sits near the tail, away from the antennae
+\newcommand{\Body}{%
+  \draw[ln] (1.17,-0.4) .. controls (1.04,-1.35) and (0.5,-1.8) .. (-0.15,-1.72)
+    .. controls (-0.95,-1.58) and (-1.22,-0.8) .. (-1.1,0.1)
+    .. controls (-1.0,1.05) and (-0.65,1.75) .. (0.08,1.74)
+    .. controls (0.85,1.73) and (1.3,0.75) .. (1.15,-0.35)
+    .. controls (1.08,-0.82) and (0.88,-1.08) .. (0.55,-1.22);}
+
+% ---- the variations ---------------------------------------------------------
+\newcommand{\Original}{\begin{scope}[rotate=36]
+  \draw[ln] (0.05,1.75) .. controls (0.85,1.75) and (1.3,0.75) .. (1.15,-0.35)
+    .. controls (1.0,-1.35) and (0.5,-1.8) .. (-0.15,-1.72)
+    .. controls (-0.95,-1.58) and (-1.22,-0.8) .. (-1.1,0.1)
+    .. controls (-1.0,1.05) and (-0.6,1.75) .. (0.38,1.68);
+  \Feeler{-0.5,1.52}{.. controls (-0.4,0.98) and (-0.85,1.78) .. (-1.25,2.68)}
+  \Feeler{0.45,1.65}{.. controls (0.35,0.75) and (0.3,1.45) .. (0.8,2.1)}
+  \Legs\Eyes
+\end{scope}}
+
+\newcommand{\Flick}{\begin{scope}[rotate=36]
+  \Body\Legs\FlickFeelers\Eyes
+\end{scope}}
+
+\newcommand{\Grin}{\begin{scope}[rotate=36]
+  \Body\Legs\FlickFeelers\Eyes
+  \draw[ln, line width=0.75*\LW] (-0.32,0.4)
+    .. controls (-0.16,0.1) and (0.24,0.14) .. (0.34,0.5);
+\end{scope}}
+
+\newcommand{\Wings}{\begin{scope}[rotate=36]
+  \Body\Legs\FlickFeelers\Eyes
+  % the collar and wing seam that make a roach a roach
+  \draw[ln, line width=0.75*\LW] (-1.08,0.22)
+    .. controls (-0.4,0.52) and (0.45,0.12) .. (1.18,0.35);
+  \draw[ln, line width=0.75*\LW] (0.06,0.3)
+    .. controls (0.28,-0.3) and (-0.2,-0.8) .. (0.0,-1.35);
+\end{scope}}
+
+\newcommand{\Loop}{\begin{scope}[rotate=36]
+  \Body\Legs\Eyes
+  \Feeler{-0.5,1.52}{.. controls (-0.3,0.75) and (-0.75,1.3) .. (-1.15,1.55)
+    .. controls (-2.0,2.1) and (-1.35,2.9) .. (-0.95,2.35)
+    .. controls (-0.6,1.85) and (-1.35,1.6) .. (-1.95,2.25)}
+  \Feeler{0.45,1.62}{.. controls (0.6,0.75) and (0.15,1.5) .. (0.95,2.2)}
+\end{scope}}
+
+% heavier line, bigger eyes, shorter antennae
+\newcommand{\Stubby}{\begin{scope}[rotate=36]
+  \Body\Legs
+  \Feeler{-0.5,1.52}{.. controls (-0.1,0.85) and (-0.65,1.25) .. (-1.25,1.35)}
+  \Feeler{0.45,1.62}{.. controls (0.15,0.85) and (0.75,1.35) .. (1.25,1.2)}
+  \Eye{-0.4}{0.74}{0.29}\Eye{0.36}{0.94}{0.23}
+\end{scope}}
+
+% every mark is typeset twice: normal, and adjusted for tiny sizes
+\newsavebox{\BoxA}\newsavebox{\BoxB}\newsavebox{\BoxC}
+\newsavebox{\BoxD}\newsavebox{\BoxE}\newsavebox{\BoxF}
+\newsavebox{\TinyA}\newsavebox{\TinyB}\newsavebox{\TinyC}
+\newsavebox{\TinyD}\newsavebox{\TinyE}\newsavebox{\TinyF}
+\newcommand{\Make}[2]{\sbox{#1}{%
+  \begin{tikzpicture}[x=1cm, y=1cm, bezier bounding box]#2\end{tikzpicture}}}
+% fit a box inside a square of side #2
+\newcommand{\Sized}[2]{\ifdim\wd#1>\ht#1
+  \resizebox{#2}{!}{\usebox{#1}}\else\resizebox{!}{#2}{\usebox{#1}}\fi}
+
+% ---- one card: x, y (bp), title, box, tiny box ------------------------------
+\newcommand{\Card}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[bg, rounded corners=18bp] (0,0) rectangle (640,600);
+    \node[anchor=west, text=roach] at (28,566) {\fontsize{20}{24}\selectfont\bfseries #3};
+    \node at (320,370) {\Sized{#4}{320bp}};
+    \node[anchor=east] at (190,115) {\Sized{#4}{110bp}};
+    \node[anchor=base west, text=roach, inner sep=0] at (206,95)
+      {\fontsize{62}{70}\selectfont\bfseries jouk.ai};
+    % true browser-tab sizes (the sheet renders at 1 bp = 1 px)
+    \node at (520,115) {\Sized{#5}{32bp}};
+    \node at (578,115) {\Sized{#5}{16bp}};
+    \node[text=roach] at (549,50) {\fontsize{13}{16}\selectfont 32 px \quad 16 px};
+  \end{scope}}
+
+\begin{document}
+\Make{\BoxA}{\Original}\Make{\BoxB}{\Flick}\Make{\BoxC}{\Grin}
+\Make{\BoxD}{\Wings}\Make{\BoxE}{\Loop}
+\sbox{\BoxF}{{\renewcommand{\LW}{0.34cm}%
+  \begin{tikzpicture}[x=1cm, y=1cm, bezier bounding box]\Stubby\end{tikzpicture}}}
+\renewcommand{\LW}{0.42cm}\renewcommand{\ES}{1.35}\renewcommand{\AL}{0.65}
+\Make{\TinyA}{\Original}\Make{\TinyB}{\Flick}\Make{\TinyC}{\Grin}
+\Make{\TinyD}{\Wings}\Make{\TinyE}{\Loop}
+\renewcommand{\ES}{1.15}\renewcommand{\AL}{0.9}
+\Make{\TinyF}{\Stubby}
+\begin{tikzpicture}[x=1bp, y=1bp]
+  \fill[white] (0,0) rectangle (1340,1880);
+  \Card{20}{1260}{1a \ Original}{\BoxA}{\TinyA}
+  \Card{680}{1260}{1b \ Flick}{\BoxB}{\TinyB}
+  \Card{20}{640}{1c \ Grin}{\BoxC}{\TinyC}
+  \Card{680}{640}{1d \ Wings}{\BoxD}{\TinyD}
+  \Card{20}{20}{1e \ Loop}{\BoxE}{\TinyE}
+  \Card{680}{20}{1f \ Stubby}{\BoxF}{\TinyF}
+\end{tikzpicture}
+\end{document}
